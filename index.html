@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constitucionalismo vs Democracia</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #1a2c4e; /* Azul Marino Profundo */
+            --secondary-color: #c5a059; /* Dorado Elegante */
+            --accent-color: #3498db; /* Azul Brillante para UI */
+            --bg-color: #f4f6f9;
+            --text-color: #333;
+            --slide-bg: #ffffff;
+            --success: #27ae60;
+            --error: #c0392b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            overflow: hidden; /* Evitar scroll global */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Header & Progress --- */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+            z-index: 100;
+        }
+
+        .progress-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background-color: rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--secondary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* --- Slides Container --- */
+        .presentation-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--slide-bg);
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(50px);
+            transition: all 0.5s ease-in-out;
+            overflow-y: auto; /* Permitir scroll interno si el contenido es largo */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        /* --- Typography --- */
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        h1 { font-size: 3rem; text-align: center; }
+        h2 { font-size: 2.2rem; border-bottom: 2px solid var(--secondary-color); padding-bottom: 10px; display: inline-block; }
+        p { font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; }
+
+        /* --- Layouts --- */
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+            height: 80%;
+        }
+
+        .img-placeholder {
+            background-color: #ddd;
+            width: 100%;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #666;
+            border-radius: 8px;
+            font-style: italic;
+            border: 2px dashed #bbb;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .img-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- Navigation Buttons --- */
+        .nav-buttons {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 101;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: background 0.3s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- Component: Flip Cards --- */
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            width: 280px;
+            height: 320px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .flip-card-front {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .flip-card-front i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+        }
+
+        .flip-card-back {
+            background-color: white;
+            color: var(--text-color);
+            transform: rotateY(180deg);
+            border: 2px solid var(--primary-color);
+        }
+
+        /* --- Component: Concept Map (CSS Grid) --- */
+        .map-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            height: 70%;
+            position: relative;
+        }
+
+        .node-center {
+            background: var(--primary-color);
+            color: white;
+            padding: 30px;
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-weight: bold;
+            z-index: 2;
+            box-shadow: 0 0 15px rgba(26, 44, 78, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        .branches {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .node-branch {
+            background: white;
+            border: 2px solid var(--secondary-color);
+            padding: 15px 25px;
+            border-radius: 10px;
+            position: relative;
+            max-width: 300px;
+            animation: slideInRight 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        /* Conectores visuales */
+        .node-branch::before {
+            content: '';
+            position: absolute;
+            left: -42px;
+            top: 50%;
+            width: 40px;
+            height: 2px;
+            background: var(--secondary-color);
+        }
+        
+        .map-container::after {
+             /* Linea vertical ficticia para el demo, ajustable */
+             content: '';
+             position: absolute;
+             left: calc(50% - 220px); 
+             /* Ajuste manual para el diseño simple */
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* --- Component: Drag & Drop --- */
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .draggables-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: #eef;
+            border-radius: 10px;
+            min-height: 80px;
+        }
+
+        .draggable {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: grab;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-weight: bold;
+            border: 1px solid #ccc;
+        }
+
+        .draggable.dragging {
+            opacity: 0.5;
+        }
+
+        .drop-zones {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .drop-zone {
+            width: 45%;
+            border: 3px dashed var(--primary-color);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255,255,255,0.5);
+            transition: background 0.3s;
+        }
+
+        .drop-zone h3 {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .drop-zone.drag-over {
+            background: rgba(52, 152, 219, 0.1);
+            border-color: var(--accent-color);
+        }
+        
+        .drop-zone.correct { border-color: var(--success); background-color: rgba(39, 174, 96, 0.1); }
+        .drop-zone.wrong { border-color: var(--error); }
+
+        /* --- Footer/Note --- */
+        .footer-note {
+            font-size: 0.8rem;
+            color: #777;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            .two-columns { grid-template-columns: 1fr; height: auto; }
+            .map-container { flex-direction: column; height: auto; }
+            .node-branch::before { display: none; }
+            .drop-zones { flex-direction: column; }
+            .drop-zone { width: 100%; min-height: 150px; }
+            .slide { padding: 20px 15px; justify-content: flex-start; }
+            .img-placeholder { height: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <i class="fas fa-balance-scale"></i> Derecho Constitucional
+        </div>
+        <div style="font-size: 0.9rem;">Experto: Web & Diseño Instruccional</div>
+    </header>
+
+    <div class="presentation-container" id="presentation">
+        
+        <!-- Slide 1: Portada -->
+        <div class="slide active" id="slide-1">
+            <div style="text-align: center; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <i class="fas fa-gavel" style="font-size: 5rem; color: var(--secondary-color); margin-bottom: 30px;"></i>
+                <h1>Constitucionalismo vs Democracia</h1>
+                <p style="font-size: 1.5rem; color: #555;">La discusión sobre el mecanismo de control constitucional y toma de decisiones políticas</p>
+                <div style="margin-top: 50px;">
+                    <p><em>¿Quién debe tener la última palabra?</em></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Planteamiento del Problema -->
+        <div class="slide" id="slide-2">
+            <h2>I. Planteamiento del Problema</h2>
+            <div class="two-columns">
+                <div>
+                    <p><strong>La Pregunta Central:</strong> ¿Cuál es el mecanismo para tomar decisiones políticas en una sociedad bien ordenada?</p>
+                    <p>Según John Rawls, estas decisiones afectan la estructura básica de la sociedad y requieren <strong>Razón Pública</strong>.</p>
+                    <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ccc;">
+                    <p><strong>El Conflicto Clásico (Kelsen vs Schmitt):</strong></p>
+                    <ul>
+                        <li style="margin-bottom: 10px;"><i class="fas fa-university"></i> <strong>Hans Kelsen:</strong> Defiende un Tribunal Constitucional técnico. La Constitución es norma suprema protegida de la política.</li>
+                        <li><i class="fas fa-user-shield"></i> <strong>Carl Schmitt:</strong> El guardián es el Soberano. En estado de excepción, decide quien tiene el poder político, no un juez.</li>
+                    </ul>
+                </div>
+                <div class="img-placeholder">
+                    <img src="https://placehold.co/600x400/1a2c4e/FFF?text=Kelsen+vs+Schmitt" alt="Ilustración del debate Kelsen vs Schmitt">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Corriente Sustantivista (Flip Cards) -->
+        <div class="slide" id="slide-3">
+            <h2>II. Corriente Sustantivista</h2>
+            <p style="text-align: center;">Prioridad del <strong>Contenido (Justicia/Derechos)</strong> sobre el Procedimiento.</p>
+            
+            <div class="cards-container">
+                <!-- Card 1 -->
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <i class="fas fa-brain"></i>
+                            <h3>Epistocracia</h3>
+                        </div>
+                        <div class="flip-card-back">
+                            <p><strong>Poder del conocimiento</strong></p>
+                            <p>La idea de confiar decisiones a quienes "saben más" (jueces expertos) para garantizar calidad moral y justicia, por encima de mayorías numéricas.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <i class="fas fa-file-contract"></i>
+                            <h3>Constitución Rígida</h3>
+                        </div>
+                        <div class="flip-card-back">
+                            <p><strong>Estabilidad vs Cambio</strong></p>
+                            <p>Normas fundamentales difíciles de reformar para proteger principios básicos de las pasiones pasajeras de las mayorías democráticas.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <i class="fas fa-gavel"></i>
+                            <h3>Control Judicial Fuerte</h3>
+                        </div>
+                        <div class="flip-card-back">
+                            <p><strong>El Guardián Último</strong></p>
+                            <p>Un Tribunal Constitucional con poder de invalidar leyes democráticas si estas contradicen los derechos fundamentales sustantivos.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Ronald Dworkin -->
+        <div class="slide" id="slide-4">
+            <h2>III. Ronald Dworkin</h2>
+            <div class="two-columns">
+                <div class="img-placeholder">
+                    <img src="https://placehold.co/600x400/c5a059/FFF?text=Derechos+como+Cartas+de+Triunfo" alt="Metáfora de cartas de triunfo">
+                </div>
+                <div>
+                    <h3>Derechos como "Cartas de Triunfo"</h3>
+                    <p>Los derechos individuales son <em>trumps</em> que prevalecen sobre la utilidad colectiva. Una mayoría (aunque sea el 99%) no puede violar un derecho fundamental.</p>
+                    
+                    <div style="background: #eef; padding: 15px; border-left: 5px solid var(--primary-color); margin-top: 20px;">
+                        <h4><i class="fas fa-user-tie"></i> El Juez Hércules</h4>
+                        <p>Metáfora de un juez ideal con capacidad sobrehumana para realizar una <strong>lectura moral de la Constitución</strong> y encontrar la única respuesta correcta que mejor explique y justifique el derecho.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: John Rawls (Mapa Conceptual) -->
+        <div class="slide" id="slide-5">
+            <h2>IV. John Rawls: Justicia como Equidad</h2>
+            <p>El papel de la Razón Pública y los Tribunales en una sociedad bien ordenada.</p>
+            
+            <div class="map-container">
+                <div class="node-center">
+                    <div>
+                        <i class="fas fa-balance-scale" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                        RAZÓN PÚBLICA
+                    </div>
+                </div>
+                
+                <div class="branches">
+                    <div class="node-branch" style="animation-delay: 0.1s;">
+                        <strong>Prioridad de Libertades Básicas</strong><br>
+                        Derechos no negociables que forman la estructura básica.
+                    </div>
+                    <div class="node-branch" style="animation-delay: 0.3s;">
+                        <strong>Consenso Traslapado</strong><br>
+                        Acuerdo político entre ciudadanos con diferentes doctrinas comprensivas.
+                    </div>
+                    <div class="node-branch" style="animation-delay: 0.5s;">
+                        <strong>Tribunal Supremo</strong><br>
+                        Ejemplar de la razón pública; garantiza los términos justos de cooperación.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Corriente Procedimentalista -->
+        <div class="slide" id="slide-6">
+            <h2>V. Corriente Procedimentalista</h2>
+            <div class="two-columns">
+                <div>
+                    <h3>Defensa del Procedimiento Democrático</h3>
+                    <p><strong>La Crítica:</strong> ¿Quién decide quiénes son los sabios? Entregar la soberanía a jueces no electos es elitista.</p>
+                    <p><strong>La Propuesta:</strong> La legitimidad proviene del <em>juego limpio</em> (procedimiento) y la igualdad política (un voto, una voz).</p>
+                    <ul style="margin-left: 20px; margin-top: 15px;">
+                        <li>Los derechos son creaciones colectivas del debate político, no revelaciones místicas.</li>
+                        <li>Se rechaza la rigidez constitucional extrema.</li>
+                        <li>Confianza en la capacidad de autocorrección de la democracia.</li>
+                    </ul>
+                </div>
+                <div class="img-placeholder">
+                    <img src="https://placehold.co/600x400/3498db/FFF?text=Parlamento+vs+Jueces" alt="Asamblea votando">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Jeremy Waldron -->
+        <div class="slide" id="slide-7">
+            <h2>VI. Jeremy Waldron: Contra el Gobierno de los Jueces</h2>
+            <p>La crítica más aguda al control judicial de constitucionalidad.</p>
+
+            <div class="cards-container">
+                 <!-- Card W1 -->
+                 <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front" style="background-color: #e74c3c;">
+                            <i class="fas fa-comments"></i>
+                            <h3>Desacuerdo Razonable</h3>
+                        </div>
+                        <div class="flip-card-back">
+                            <p><strong>Pluralismo</strong></p>
+                            <p>En sociedad no hay unanimidad moral. Las personas razonables discrepan sobre derechos. Por eso, debemos decidir votando como iguales.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card W2 -->
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front" style="background-color: #e74c3c;">
+                            <i class="fas fa-landmark"></i>
+                            <h3>Dignidad Legislativa</h3>
+                        </div>
+                        <div class="flip-card-back">
+                            <p><strong>El Parlamento</strong></p>
+                            <p>Es el foro adecuado para resolver desacuerdos. Representa la diversidad y permite la deliberación abierta, a diferencia de un tribunal cerrado.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="footer-note" style="margin-top: 30px;">"Invalidar una ley de representantes electos es indecoroso democráticamente."</p>
+        </div>
+
+        <!-- Slide 8: Posiciones Intermedias I -->
+        <div class="slide" id="slide-8">
+            <h2>VII. Posiciones Intermedias: Ackerman y Ely</h2>
+            <div style="display: flex; gap: 20px; height: 70%;">
+                
+                <!-- Bruce Ackerman -->
+                <div style="flex: 1; background: #fff; padding: 20px; border-radius: 10px; border-top: 5px solid var(--primary-color); box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <h3 style="color: var(--primary-color);"><i class="fas fa-columns"></i> Bruce Ackerman</h3>
+                    <h4 style="color: #666;">Constitucionalismo Dualista</h4>
+                    <p style="margin-top: 15px;">Distingue dos momentos:</p>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Política Ordinaria:</strong> Mayorías simples, gestión diaria.</li>
+                        <li><strong>Momentos Constitucionales:</strong> "We the People". Movilización extraordinaria que fija normas supremas.</li>
+                    </ol>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">Los jueces protegen lo decidido en el momento 2, pero no gobiernan el momento 1.</p>
+                </div>
+
+                <!-- John Hart Ely -->
+                <div style="flex: 1; background: #fff; padding: 20px; border-radius: 10px; border-top: 5px solid var(--secondary-color); box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <h3 style="color: var(--secondary-color);"><i class="fas fa-shield-alt"></i> John Hart Ely</h3>
+                    <h4 style="color: #666;">Democracia y Desconfianza</h4>
+                    <p style="margin-top: 15px;">El rol judicial es <strong>"Representación-Reforzante"</strong>.</p>
+                    <p>Los jueces no imponen valores, sino que <strong>limpian el procedimiento</strong>:</p>
+                    <ul style="margin-left: 20px;">
+                        <li>Desbloquean canales de cambio político.</li>
+                        <li>Protegen a minorías que no pueden defenderse en el proceso político.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Slide 9: Gargarella (Mapa Conceptual) -->
+        <div class="slide" id="slide-9">
+            <h2>VIII. Roberto Gargarella: Constitucionalismo Dialógico</h2>
+            <p>Una mirada desde América Latina: Crítica a la "Sala de Máquinas".</p>
+            
+            <div class="map-container">
+                <div class="branches" style="align-items: flex-end;">
+                     <div class="node-branch" style="animation-delay: 0.1s; text-align: right;">
+                        <strong>Crítica al Hiperpresidencialismo</strong><br>
+                        Concentración de poder que excluye voces.
+                    </div>
+                    <div class="node-branch" style="animation-delay: 0.3s; text-align: right;">
+                        <strong>Constitucionalismo Aparente</strong><br>
+                        Muchos derechos en papel, viejas estructuras de poder.
+                    </div>
+                </div>
+
+                <div class="node-center" style="background-color: var(--secondary-color);">
+                    <div>
+                        <i class="fas fa-comments" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                        DIÁLOGO
+                    </div>
+                </div>
+                
+                <div class="branches">
+                    <div class="node-branch" style="animation-delay: 0.5s;">
+                        <strong>Ida y Vuelta</strong><br>
+                        Jueces y Legisladores conversan, nadie tiene la última palabra absoluta.
+                    </div>
+                    <div class="node-branch" style="animation-delay: 0.7s;">
+                        <strong>Inclusión Ciudadana</strong><br>
+                        Audiencias públicas y participación de grupos marginados.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Poder Constituyente -->
+        <div class="slide" id="slide-10">
+            <h2>IX. Joel Colón-Ríos: El Poder Constituyente</h2>
+            <div class="two-columns">
+                <div class="img-placeholder">
+                    <img src="https://placehold.co/600x400/555/FFF?text=El+Pueblo+Soberano" alt="Multitud manifestándose">
+                </div>
+                <div>
+                    <h3>El Olvido del Nivel Originario</h3>
+                    <p>El debate suele centrarse en poderes constituidos (Jueces vs Parlamento), olvidando al creador: <strong>El Pueblo</strong>.</p>
+                    <p><strong>La Tesis:</strong> La última palabra la tiene el poder constituyente (Asambleas, Referéndums).</p>
+                    <div style="background: #eef; padding: 10px; margin-top: 10px; border-radius: 5px;">
+                        <p><em>"Ningún órgano constituido puede estar por encima del pueblo que le dio origen."</em></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Actividad Final (Drag & Drop) -->
+        <div class="slide" id="slide-11">
+            <h2><i class="fas fa-puzzle-piece"></i> Actividad de Repaso</h2>
+            <p>Arrastra los conceptos a la categoría correcta (Autor/Teoría).</p>
+            
+            <div class="game-area">
+                <div class="draggables-container" id="draggables">
+                    <div class="draggable" draggable="true" data-category="sustantivista">Ronald Dworkin</div>
+                    <div class="draggable" draggable="true" data-category="procedimentalista">Jeremy Waldron</div>
+                    <div class="draggable" draggable="true" data-category="sustantivista">Juez Hércules</div>
+                    <div class="draggable" draggable="true" data-category="procedimentalista">Regla de la Mayoría</div>
+                    <div class="draggable" draggable="true" data-category="sustantivista">Derechos como "Triunfos"</div>
+                    <div class="draggable" draggable="true" data-category="procedimentalista">Dignidad Legislativa</div>
+                </div>
+
+                <div class="drop-zones">
+                    <div class="drop-zone" data-target="sustantivista">
+                        <h3><i class="fas fa-gavel"></i> Sustantivismo / Control Judicial</h3>
+                        <p style="font-size: 0.8rem;">Prioridad Derechos/Moral</p>
+                    </div>
+                    <div class="drop-zone" data-target="procedimentalista">
+                        <h3><i class="fas fa-users"></i> Procedimentalismo</h3>
+                        <p style="font-size: 0.8rem;">Prioridad Proceso/Mayoría</p>
+                    </div>
+                </div>
+            </div>
+            <div id="game-feedback" style="text-align: center; font-weight: bold; margin-top: 10px; min-height: 20px;"></div>
+        </div>
+
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div class="nav-buttons">
+        <button class="btn" id="prev-btn" disabled><i class="fas fa-chevron-left"></i> Anterior</button>
+        <button class="btn" id="next-btn">Siguiente <i class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <script>
+        // --- Logic for Slides Navigation ---
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        function updateSlide() {
+            // Remove active class from all
+            slides.forEach(slide => slide.classList.remove('active'));
+            // Add active class to current
+            slides[currentSlide].classList.add('active');
+            
+            // Update buttons
+            prevBtn.disabled = currentSlide === 0;
+            if(currentSlide === totalSlides - 1) {
+                nextBtn.innerHTML = 'Finalizar <i class="fas fa-check"></i>';
+            } else {
+                nextBtn.innerHTML = 'Siguiente <i class="fas fa-chevron-right"></i>';
+            }
+
+            // Update Progress Bar
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        });
+
+        // Initialize
+        updateSlide();
+
+        // --- Logic for Drag & Drop Game ---
+        const draggables = document.querySelectorAll('.draggable');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        const feedback = document.getElementById('game-feedback');
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('dragging');
+            });
+
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+            });
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                const draggable = document.querySelector('.dragging');
+                const category = draggable.getAttribute('data-category');
+                const target = zone.getAttribute('data-target');
+
+                if (category === target) {
+                    zone.appendChild(draggable);
+                    draggable.style.background = '#d4edda';
+                    draggable.style.border = '1px solid #28a745';
+                    draggable.setAttribute('draggable', 'false'); // Lock item
+                    zone.classList.add('correct');
+                    setTimeout(() => zone.classList.remove('correct'), 500);
+                    checkWin();
+                } else {
+                    zone.classList.add('wrong');
+                    feedback.textContent = "¡Inténtalo de nuevo! Ese concepto no va ahí.";
+                    feedback.style.color = "var(--error)";
+                    setTimeout(() => {
+                        zone.classList.remove('wrong');
+                        feedback.textContent = "";
+                    }, 1000);
+                }
+            });
+        });
+
+        function checkWin() {
+            const initialContainer = document.getElementById('draggables');
+            if (initialContainer.children.length === 0) {
+                feedback.textContent = "¡Excelente! Has clasificado correctamente todas las teorías.";
+                feedback.style.color = "var(--success)";
+            }
+        }
+
+    </script>
+</body>
+</html>
